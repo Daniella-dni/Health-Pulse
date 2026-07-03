@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* ─── Design tokens ──────────────────────────────────────────────────────── */
+:root {
+  --background:     #f6fcf9;
+  --foreground:     #0d2117;
+
+  --forest-dark:    #0d2117;   /* rich dark green — hero / header tint */
+  --forest-panel:   #eef8f3;   /* very light mint — page panels           */
+  --forest-border:  #d5ead e;  /* soft border on white cards              */
+  --emerald-accent: #059669;
+  --emerald-glow:   #10b981;
+  --muted-green:    #5a8a75;
+}
+
+@theme {
+  --color-forest-dark:    var(--forest-dark);
+  --color-forest-panel:   var(--forest-panel);
+  --color-forest-border:  var(--forest-border);
+  --color-emerald-accent: var(--emerald-accent);
+  --color-emerald-glow:   var(--emerald-glow);
+  --color-muted-green:    var(--muted-green);
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+body {
+  background-color: #f6fcf9;
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  min-height: 100vh;
+}
+
+/* ─── Scoped card text override ──────────────────────────────────────────
+   Cards have white/light backgrounds — any text-white inside a card or
+   glass-panel should render in dark ink for readability.
+   Hero sections (hero-bg) are DARK, so text-white stays white there.
+*/
+.glaze-card  .text-white,
+.glass-panel .text-white {
+  color: var(--foreground) !important;
+}
+
+/* ─── Hero banner ─────────────────────────────────────────────────────────
+   Light mode hero using the original background image with a bright overlay.
+   Text should be dark on this background.
+*/
+.hero-bg {
+  background-image: linear-gradient(to bottom, rgba(246, 252, 249, 0.85) 0%, rgba(246, 252, 249, 0.98) 100%), url('/bg.png');
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+/* ─── Page background ────────────────────────────────────────────────────── */
+.page-bg {
+  background-color: #f6fcf9;
+}
+
+/* ─── Glaze Card ──────────────────────────────────────────────────────────
+   Glassy card to match the new aesthetic
+*/
+.glaze-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 24px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.05),
+    0 10px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.glaze-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow:
+    0 8px 24px rgba(13, 33, 23, 0.15),
+    0 0 0 1px rgba(16, 185, 129, 0.12);
+}
+
+/* ─── Glass panel ─────────────────────────────────────────────────────────── */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(16px);
+}
+
+/* ─── Glow text ───────────────────────────────────────────────────────────── */
+.text-glow {
+  text-shadow: 0 0 20px rgba(52, 211, 153, 0.35);
+}
+
+/* ─── Metric ring animation ───────────────────────────────────────────────── */
+@keyframes dash-in {
+  from { stroke-dashoffset: 283; }
+  to   { stroke-dashoffset: var(--dash-offset); }
+}
+.metric-ring {
+  animation: dash-in 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ─── Pulse dot ────────────────────────────────────────────────────────────── */
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse-ring 1.5s ease-out infinite;
+}
