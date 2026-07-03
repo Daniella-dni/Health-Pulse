@@ -1,0 +1,83 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int         @id @default(autoincrement())
+  email     String      @unique
+  password  String
+  name      String
+  role      String      @default("USER") // USER (Bio-Hacker), EXPERT, ADMIN
+  avatar    String      @default("/images/avatars/default.png")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  
+  biometrics    Biometric[]
+  favorites     Favorite[]
+  activityGoal  ActivityGoal?
+  activityLogs  ActivityLog[]
+}
+
+model Biometric {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sleepQuality   Int      @default(0) // Percentage (e.g. 92)
+  hrvVariability Int      @default(0) // ms (e.g. 68)
+  vo2Max         Float    @default(0.0) // ml/kg/min (e.g. 54.2)
+  recoveryScore  Int      @default(0) // Percentage (e.g. 86)
+  recordedDate   DateTime @default(now())
+}
+
+model Article {
+  id           Int        @id @default(autoincrement())
+  title        String
+  content      String     @db.Text
+  readTime     String     // e.g. "8 min read"
+  category     String     // Longevity, Metabolism, Cognitive, Recovery
+  authorName   String
+  authorTitle  String     @default("Expert Contributor")
+  authorAvatar String     @default("/images/avatars/default.png")
+  imageUrl     String     @db.Text
+  isFeatured   Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  
+  favorites    Favorite[]
+}
+
+model Favorite {
+  userId    Int
+  articleId Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, articleId])
+}
+
+model ActivityGoal {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityType String   // RUNNING, STRENGTH, YOGA, CYCLING
+  targetValue  Float    // e.g. 30 (for km) or 150 (for minutes)
+  timeframe    String   @default("WEEKLY") // WEEKLY, MONTHLY
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ActivityLog {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityType String   // RUNNING, STRENGTH, YOGA, CYCLING
+  duration     Int      // minutes
+  metricValue  Float    // e.g. distance in km, weight in kg
+  extraInfo    String?  // JSON string containing specific metrics (e.g. speed, reps, mindfulness rating)
+  notes        String?  @db.Text
+  createdAt    DateTime @default(now())
+}
